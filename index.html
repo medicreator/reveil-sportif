@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<!-- Viewport : pas de zoom accidentel (double-tap / pinch) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Balises Apple : mode plein écran depuis l'écran d'accueil -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Réveil sportif">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0B0F14">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Réveil sportif</title>
+<style>
+:root{
+  --bg:#0B0F14; --card:#151B23; --card2:#1C2430; --line:#263040;
+  --text:#F4F7FA; --muted:#9AA7B8;
+  --orange:#FF6B1A; --blue:#2D9CFF; --green:#39E87A; --red:#FF4D5E;
+  --r:22px;
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input,select{font:inherit;font-size:20px;color:var(--text);background:var(--card2);border:2px solid var(--line);
+  border-radius:14px;padding:14px 16px;width:100%;-webkit-user-select:text;user-select:text;outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+h1,h2,h3,p{margin:0}
+.wrap{padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 110px);max-width:560px;margin:0 auto}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.card{background:var(--card);border-radius:var(--r);padding:20px;margin-bottom:16px;border:1px solid var(--line)}
+.title{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.h2{font-size:22px;font-weight:800;margin:26px 4px 12px}
+.label{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.big-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border-radius:20px;
+  background:var(--orange);color:#111;font-size:22px;font-weight:800;box-shadow:0 10px 30px rgba(255,107,26,.35)}
+.big-btn:active{transform:scale(.98)}
+.btn{min-height:56px;padding:0 20px;border-radius:16px;background:var(--card2);font-size:18px;font-weight:700;border:1px solid var(--line)}
+.btn.blue{background:var(--blue);color:#06111d;border:0}
+.btn.green{background:var(--green);color:#06140b;border:0}
+.btn.red{background:transparent;color:var(--red);border:2px solid var(--red)}
+.btn.full{width:100%}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:15px;font-weight:700;background:var(--card2)}
+.pill.ok{background:rgba(57,232,122,.15);color:var(--green)}
+.pill.todo{background:rgba(255,107,26,.15);color:var(--orange)}
+.pill.blue{background:rgba(45,156,255,.15);color:var(--blue)}
+/* Semaine */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.day{text-align:center}
+.day .d{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:6px}
+.day .dot{height:42px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;gap:2px;font-size:18px;border:2px solid transparent}
+.day.today .dot{border-color:var(--muted)}
+.day .dot.s{background:var(--orange);color:#111}
+.day .dot.w{background:var(--blue)}
+.day .dot.s.w{background:linear-gradient(135deg,var(--orange) 50%,var(--blue) 50%)}
+/* Séance */
+.hero{background:linear-gradient(160deg,#1f1410 0%,var(--card) 55%);border-color:#3a2418}
+.hero .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.thumb{background:#fff;border-radius:14px;aspect-ratio:4/3;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card2);border-radius:16px;padding:4px;margin:6px 0 16px}
+.seg button{min-height:52px;border-radius:12px;font-size:16px;font-weight:700;color:var(--muted);line-height:1.15}
+.seg button small{display:block;font-size:12px;font-weight:600}
+.seg button.on{background:var(--text);color:#111}
+.sess-list{display:flex;flex-direction:column;gap:10px}
+.sess{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;width:100%}
+.sess.on{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.sess .t{width:76px;height:58px;flex:none}
+.sess .n{font-size:19px;font-weight:800}
+.sess .s{font-size:14px;color:var(--muted);margin-top:2px}
+.letter{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#111;flex:none}
+.exlist{margin-top:10px}
+.exlist .it{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.exlist .it .thumb{width:64px;flex:none;aspect-ratio:4/3}
+.exlist .blk{margin-top:14px;font-weight:800;color:var(--orange);font-size:15px;text-transform:uppercase;letter-spacing:.8px}
+.streak{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#2a1406,var(--card));border-color:#4a2410}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px;text-align:center}
+.month .mh{font-size:13px;color:var(--muted);font-weight:700}
+.mc{aspect-ratio:1;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;border:2px solid transparent}
+.mc.s{background:var(--orange);color:#111}
+.mc.w{background:var(--blue);color:#06111d}
+.mc.s.w{background:linear-gradient(135deg,var(--orange) 50%,var(--blue) 50%)}
+.mc.today{border-color:var(--text)}
+.mc.future{opacity:.35}
+.lg{display:inline-block;width:14px;height:14px;border-radius:4px}
+/* Barre */
+.bar{height:12px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
+/* Onglets */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(11,15,20,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(var(--sb) + 8px);z-index:10}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--muted);min-height:58px;justify-content:center}
+.tabs button svg{width:28px;height:28px}
+.tabs button.on{color:var(--orange)}
+/* Formulaires */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:16px;font-weight:700;margin-bottom:8px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{padding:10px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:16px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:56px;height:56px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:28px;font-weight:700;flex:none}
+.stepper input{text-align:center;font-weight:800;font-size:24px}
+.hist .it{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.hist .it:first-child{border-top:0}
+.hist .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.hist .del{margin-left:auto;color:var(--muted);font-size:22px;width:44px;height:44px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card2);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:28px;font-weight:800}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:18px;font-weight:600}
+.sw{width:62px;height:36px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--muted);transition:.2s}
+.sw.on{background:var(--green)}
+.sw.on::after{left:29px;background:#fff}
+/* ---------- LECTEUR ---------- */
+#player{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;
+  padding:calc(var(--st) + 10px) 18px calc(var(--sb) + 16px);transition:background .4s}
+#player.show{display:flex}
+#player.rest{background:#07182b}
+#player.prep{background:#1a1206}
+.p-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.p-x{width:52px;height:52px;border-radius:50%;background:var(--card2);font-size:24px;font-weight:700;flex:none}
+.p-meta{text-align:center;flex:1}
+.p-meta .a{font-size:15px;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:1px}
+#player.rest .p-meta .a{color:var(--blue)}
+.p-meta .b{font-size:15px;color:var(--muted);font-weight:600;margin-top:2px}
+.p-prog{height:6px;background:var(--card2);border-radius:9px;margin:12px 0 10px;overflow:hidden}
+.p-prog i{display:block;height:100%;background:var(--orange);transition:width .3s}
+.p-body{flex:1;display:flex;flex-direction:column;min-height:0}
+.p-img{background:#fff;border-radius:20px;flex:1 1 auto;min-height:120px;max-height:34vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.p-img img,.p-img svg{max-width:100%;max-height:100%;object-fit:contain}
+.p-name{font-size:30px;font-weight:900;margin-top:14px;line-height:1.1;letter-spacing:-.5px}
+.p-side{display:inline-block;margin-left:8px;font-size:16px;vertical-align:middle;padding:4px 10px;border-radius:99px;background:var(--orange);color:#111;font-weight:800}
+.p-target{font-size:21px;font-weight:800;color:var(--green);margin-top:6px}
+.p-cue{font-size:18px;color:#cfd8e3;margin-top:6px;line-height:1.35}
+.p-rest-title{font-size:56px;font-weight:900;color:var(--blue);text-align:center;margin-top:4px}
+.p-next{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.06);border-radius:18px;padding:12px;margin-top:10px}
+.p-next .thumb{width:110px;flex:none}
+.p-next .k{font-size:14px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.p-next .n{font-size:22px;font-weight:800;margin-top:2px}
+.p-timer{position:relative;width:190px;height:190px;margin:12px auto 6px;flex:none}
+.p-timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.p-timer .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;font-variant-numeric:tabular-nums}
+.p-ctrl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:center}
+.p-ctrl button{min-height:70px;border-radius:20px;background:var(--card2);font-size:19px;font-weight:800;border:1px solid var(--line)}
+.p-ctrl .main{background:var(--text);color:#111;font-size:22px;border:0}
+.p-ctrl .main.paused{background:var(--green)}
+.p-prev{display:block;margin:10px auto 0;color:var(--muted);font-weight:700;font-size:16px;padding:8px 16px}
+#flash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .5s}
+.done{text-align:center;padding-top:2vh;overflow-y:auto;padding-bottom:20px}
+.done .big{font-size:64px}
+.rpe{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:99px;padding:0;border:0;margin:8px 0;
+  background:linear-gradient(90deg,var(--green),#FFD23F,var(--orange),var(--red));touch-action:pan-x}
+.rpe::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;border-radius:50%;background:#fff;border:4px solid #111;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.rpe::-moz-range-thumb{width:44px;height:44px;border-radius:50%;background:#fff;border:4px solid #111}
+.advice.up{border-color:var(--green);background:rgba(57,232,122,.08)}
+.advice.down{border-color:var(--red);background:rgba(255,77,94,.08)}
+.rbars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:12px}
+.rb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.rb i{width:100%;border-radius:6px 6px 2px 2px;display:block}
+.rb span{font-size:12px;color:var(--muted);font-weight:800}
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.feel button{min-height:64px;border-radius:16px;background:var(--card2);font-size:17px;font-weight:800;border:2px solid var(--line)}
+.feel button.on{border-color:var(--green);color:var(--green)}
+/* Modale */
+#modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#modal.show{display:flex}
+#modal .box{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:24px 18px calc(var(--sb) + 20px)}
+#modal .box h3{font-size:24px;font-weight:800;margin-bottom:8px}
+#modal .box p{font-size:17px;color:var(--muted);margin-bottom:18px}
+#modal .box .btn{width:100%;margin-top:10px}
+.toast.top{bottom:auto;top:calc(var(--st) + 80px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 100px);background:var(--text);color:#111;font-weight:800;
+  padding:14px 22px;border-radius:16px;z-index:90;font-size:17px;width:max-content;max-width:88vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@media (max-height:700px){ .p-timer{width:150px;height:150px} .p-timer .num{font-size:50px} .p-name{font-size:25px} .p-cue{font-size:16px} .p-img{max-height:28vh} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="player"></div>
+<div id="flash"></div>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   1) RÉGLAGES GÉNÉRAUX  —  modifiables
+   ===================================================================== */
+const CONFIG = {
+  defaultName: 'Papa',
+  // Ordre de la rotation automatique (identifiants des séances ci-dessous)
+  rotation: ['ski', 'mobilite', 'renfo', 'abdos', 'cardio', 'variete'],
+  weeklyGoal: 4,            // séances « réveil » visées par semaine (fiches : 3 à 5)
+  swimPerWeek: 1,           // séances de natation par semaine
+  swimDistanceGoal: 1000,   // objectif de distance hebdomadaire (m)
+  prepSeconds: 10,          // « Préparez-vous » avant le 1er exercice
+  switchSideSeconds: 5,     // pause pour changer de côté
+  transitionSeconds: 8,     // pause entre deux exercices d'échauffement / d'étirement
+  blockTransition: 20,      // pause entre deux blocs (échauffement → circuit, etc.)
+};
+
+// Niveaux : s'appliquent aux blocs « circuit » (effort / repos / nombre de tours)
+const INTENSITIES = {
+  doux:     { label: 'Plus doux',    work: 30, rest: 30, rounds: 2 },
+  standard: { label: 'Standard',     work: null, rest: null, rounds: null }, // = valeurs de la séance
+  tonique:  { label: 'Plus tonique', work: 45, rest: 15, rounds: 3 },
+};
+
+/* =====================================================================
+   2) ILLUSTRATIONS
+   ---------------------------------------------------------------------
+   👉 OÙ METTRE VOS PROPRES IMAGES :
+   Chaque exercice a une propriété `image`. Elle accepte :
+     • un chemin local :      image: 'img/mon-squat.jpg'   (fichier dans le dossier img/)
+     • une URL :              image: 'https://exemple.ch/squat.png'
+     • du code SVG direct :   image: '<svg viewBox="0 0 100 100">…</svg>'
+   Les images actuelles sont découpées dans vos fiches. Pour en remplacer
+   une, remplacez le fichier du même nom dans img/ (ou changez le chemin).
+   Si une image manque, le pictogramme SVG ci-dessous s'affiche à la place.
+   ===================================================================== */
+const SVG_PLACEHOLDER = `<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <rect width="120" height="90" fill="#fff"/>
+  <g stroke="#0E6B63" stroke-width="5" stroke-linecap="round" fill="none">
+    <circle cx="60" cy="18" r="8" fill="#0E6B63"/>
+    <path d="M60 27 L60 52 M60 33 L42 44 M60 33 L78 44 M60 52 L46 74 M60 52 L74 74"/>
+  </g>
+  <path d="M86 20 l10 0 M91 15 l0 10" stroke="#FF6B1A" stroke-width="4" stroke-linecap="round"/>
+</svg>`;
+const I = name => 'img/' + name + '.jpg';
+
+/* =====================================================================
+   3) DONNÉES DES SÉANCES
+   ---------------------------------------------------------------------
+   ex(nom, image, consigne, objectif affiché, options)
+     options.sec   : durée (s) pour les exercices d'échauffement / étirement
+     options.sides : true = l'exercice est fait côté droit puis côté gauche
+   Blocs :
+     { type:'list',    title, items:[…] }                       → enchaînement minuté
+     { type:'circuit', title, rounds, work, rest, roundRest, items:[…] } → circuit en tours
+   ===================================================================== */
+function ex(name, image, cue, target, opts = {}) {
+  return { name, image, cue, target, sec: opts.sec || 30, sides: !!opts.sides };
+}
+
+// Échauffement et retour au calme réutilisés (fiche « Renforcement général »)
+const WARMUP_STD = [
+  ex('Marche sur place', I('ren-marche'), 'Montez les genoux, balancez les bras, respirez calmement.', '1 min', { sec: 60 }),
+  ex("Cercles d'épaules", I('ren-epaules'), "Grands cercles lents : d'abord vers l'avant, puis vers l'arrière.", '30 s avant · 30 s arrière', { sec: 60 }),
+  ex('Rotations du buste', I('ren-buste'), 'Mains sur les hanches, tournez doucement le buste à droite puis à gauche.', '1 min', { sec: 60 }),
+  ex('Mobilité des hanches', I('ren-hanches'), "Montez le genou puis ouvrez la hanche vers l'extérieur.", '30 s par côté', { sec: 30, sides: true }),
+];
+const COOLDOWN_STD = [
+  ex('Étirement des cuisses', I('ren-etir-cuisses'), 'Une main au mur, talon vers la fesse, genoux serrés.', '30 s par jambe', { sec: 30, sides: true }),
+  ex('Étirement des hanches', I('ren-etir-hanches'), "Fente basse, genou arrière au sol, poussez doucement le bassin vers l'avant.", '30 s par côté', { sec: 30, sides: true }),
+  ex('Dos et épaules', I('ren-dos-epaules'), 'À genoux, fesses vers les talons, bras allongés loin devant. Respirez.', '30 s', { sec: 30 }),
+  ex('Étirement du dos', I('ren-etir-dos'), 'Assis, une jambe croisée, rotation douce du buste.', '30 s par côté', { sec: 30, sides: true }),
+];
+
+const SESSIONS = [
+  {
+    id: 'ski', letter: 'A', color: '#FF6B1A',
+    name: 'Prépa ski', subtitle: 'Renforcement · Équilibre · Préparation au ski',
+    blocks: [
+      { type: 'list', title: 'Échauffement', items: WARMUP_STD },
+      { type: 'circuit', title: 'Circuit ski', rounds: 2, work: 40, rest: 20, roundRest: 60, items: [
+        ex('Fentes latérales', I('ski-fentes-laterales'), "Grand pas de côté, fesses en arrière, l'autre jambe tendue. Alternez droite / gauche.", '10–12 par côté'),
+        ex('Chaise au mur', I('ski-chaise-mur'), 'Dos au mur, genoux à 90°, restez stable.', '30–45 s'),
+        ex('Équilibre sur une jambe', I('ski-equilibre'), 'Une jambe, regard fixe, tronc stable, bras écartés.', '30 s par jambe', { sides: true }),
+        ex('Montées sur pointes', I('ski-pointes'), 'Montez sur la pointe des pieds, tenez 1 s, redescendez lentement.', '15–20 répétitions'),
+        ex('Squats contrôlés', I('ski-squats'), "Dos droit, genoux dans l'axe, descendez sans à-coup.", '12–15 répétitions'),
+        ex('Gainage latéral', I('ski-gainage-lateral'), "Sur l'avant-bras, coude sous l'épaule, corps aligné.", '20–40 s par côté', { sides: true }),
+      ]},
+      { type: 'list', title: 'Retour au calme', items: COOLDOWN_STD },
+    ],
+  },
+  {
+    id: 'mobilite', letter: 'B', color: '#39E87A',
+    name: 'Mobilité & dos', subtitle: 'Mobilité · Entretien du dos · Renforcement léger',
+    blocks: [
+      { type: 'list', title: 'Échauffement', items: [
+        ex('Marche active sur place', I('mob-marche'), 'Genoux hauts, bras actifs, respiration régulière.', '1 min', { sec: 60 }),
+        ex('Mobilisation des hanches', I('mob-hanches'), 'Mains sur les hanches, grands cercles lents dans un sens puis dans l’autre.', '30 s par sens', { sec: 60 }),
+        ex('Rotations thoraciques', I('mob-rot-thor'), 'Bras croisés sur la poitrine, tournez le haut du corps, bassin fixe.', '10–12 par côté', { sec: 60 }),
+        ex('Balancier des jambes', I('mob-balancier'), "Une main en appui si besoin, balancez la jambe d'avant en arrière.", '10 par jambe', { sec: 30, sides: true }),
+      ]},
+      { type: 'circuit', title: 'Séquence principale', rounds: 2, work: 40, rest: 20, roundRest: 45, items: [
+        ex('Rotations à quatre pattes', I('mob-rot-4pattes'), 'Main derrière la tête, ouvrez le coude vers le plafond en suivant du regard.', '8–10 par côté', { sides: true }),
+        ex('Bird dog', I('mob-bird-dog'), 'À quatre pattes, tendez bras et jambe opposés, dos plat. Alternez.', '8–12 par côté'),
+        ex('Dead bug', I('mob-dead-bug'), 'Sur le dos, bas du dos collé au sol, allongez bras et jambe opposés.', '8–12 par côté'),
+        ex('Pont fessier', I('mob-pont'), 'Pieds à plat, montez le bassin en serrant les fessiers, redescendez lentement.', '10–15 répétitions'),
+        ex('Squat léger', I('mob-squat'), "Bras devant, descendez à mi-hauteur, genoux dans l'axe.", '10–15 répétitions'),
+        ex('Fente arrière', I('mob-fente-arriere'), 'Un grand pas en arrière, genou vers le sol, buste droit. Alternez.', '8–10 par jambe'),
+      ]},
+      { type: 'list', title: 'Cardio doux', items: [
+        ex('Marche dynamique sur place', I('mob-marche-dyn'), 'Rythme soutenu mais confortable.', '1 min', { sec: 60 }),
+        ex('Step touch (pas de côté)', I('mob-step-touch'), 'Un pas à droite, un pas à gauche, bras actifs.', '1 min', { sec: 60 }),
+        ex('Montées de genoux', I('mob-sauts'), 'Petits sauts sans impact ou simples montées de genoux, selon la forme.', '1 min', { sec: 60 }),
+      ]},
+      { type: 'list', title: 'Étirements & retour au calme', items: [
+        ex('Ouverture de la poitrine', I('mob-poitrine'), 'Bras ouverts, omoplates serrées, grande inspiration.', '30 s', { sec: 30 }),
+        ex('Inclinaison latérale', I('mob-inclinaison'), 'Un bras au-dessus de la tête, penchez-vous doucement sur le côté.', '20–30 s par côté', { sec: 25, sides: true }),
+        ex('Étirement des hanches', I('mob-etir-hanches'), 'Fente douce, poussez le bassin vers l’avant.', '20–30 s par côté', { sec: 25, sides: true }),
+        ex('Chat-vache', I('mob-chat-vache'), "À quatre pattes, creusez puis arrondissez le dos au rythme de la respiration.", '5–8 cycles', { sec: 40 }),
+        ex('Étirement dos et fessiers', I('mob-etir-dos'), 'Sur le dos, ramenez un genou vers la poitrine.', '20–30 s par côté', { sec: 25, sides: true }),
+      ]},
+    ],
+  },
+  {
+    id: 'renfo', letter: 'C', color: '#2D9CFF',
+    name: 'Renforcement général', subtitle: 'Mobilité · Renforcement général · Énergie',
+    blocks: [
+      { type: 'list', title: 'Échauffement', items: WARMUP_STD },
+      { type: 'circuit', title: 'Renforcement en circuit', rounds: 2, work: 40, rest: 20, roundRest: 60, items: [
+        ex('Squats', I('ren-squats'), 'Pieds largeur des hanches, dos droit, descendez sans forcer, remontez en contrôle.', '40 s'),
+        ex('Pompes', I('ren-pompes'), 'Mains sous les épaules, corps aligné, descendez lentement. Version facile : sur les genoux.', '40 s'),
+        ex('Fentes arrière', I('ren-fentes'), 'Grand pas en arrière, genou avant au-dessus du pied, dos droit. Alternez.', '40 s'),
+        ex('Pont fessier', I('ren-pont'), 'Pieds au sol largeur du bassin, montez en contractant les fessiers, redescendez lentement.', '40 s'),
+        ex('Gainage (planche)', I('ren-planche'), 'Sur les avant-bras, corps aligné tête–dos–talons, abdos serrés, respirez.', '40 s'),
+        ex('Cardio doux', I('ren-cardio'), 'Montées de genoux ou marche rapide sur place, respiration fluide.', '40 s'),
+      ]},
+      { type: 'list', title: 'Retour au calme', items: COOLDOWN_STD },
+    ],
+  },
+  {
+    id: 'abdos', letter: 'D', color: '#FFD23F',
+    name: 'Abdos & jambes', subtitle: 'Centre du corps · Cuisses · Fessiers',
+    blocks: [
+      { type: 'list', title: 'Échauffement', items: [
+        ex('Marche sur place', I('ren-marche'), 'Genoux hauts, bras actifs.', '1 min', { sec: 60 }),
+        ex('Mobilisation des hanches', I('mob-hanches'), 'Grands cercles lents dans les deux sens.', '1 min', { sec: 60 }),
+        ex('Rotations du buste', I('ren-buste'), 'Bassin fixe, tournez doucement.', '1 min', { sec: 60 }),
+        ex('Balancier des jambes', I('mob-balancier'), "Balancez la jambe d'avant en arrière, sans forcer.", '30 s par jambe', { sec: 30, sides: true }),
+      ]},
+      { type: 'circuit', title: 'Circuit principal', rounds: 2, work: 40, rest: 20, roundRest: 60, items: [
+        ex('Squat + relevé de genou', I('abs-squat-genou'), 'Squat contrôlé, puis un genou vers la poitrine. Alternez.', '12–16 répétitions'),
+        ex('Fentes avant', I('abs-fentes-avant'), 'Un pas en avant, genou arrière vers le sol. Alternez.', '10–12 par jambe'),
+        ex('Pont fessier', I('abs-pont'), 'Poussez dans les talons, contractez fessiers et abdos.', '15–20 répétitions'),
+        ex('Crunch bicyclette', I('abs-crunch'), 'Coude vers genou opposé, contrôlé, sans tirer sur la nuque.', '8–10 par côté'),
+        ex('Planche dynamique', I('abs-planche-dyn'), 'En gainage, amenez un genou vers la poitrine. Alternez.', '12–16 par jambe'),
+        ex('Dead bug', I('abs-dead-bug'), 'Bras et jambe opposés, bas du dos au sol.', '12–16 par côté'),
+        ex('Chaise au mur', I('abs-chaise'), 'Cuisses et abdos engagés, restez stable.', '30–45 s'),
+        ex('Gainage latéral + jambe', I('abs-gainage-jambe'), 'En gainage latéral, montez et redescendez la jambe du dessus.', '10–15 par côté', { sides: true }),
+      ]},
+      { type: 'list', title: 'Retour au calme', items: COOLDOWN_STD },
+    ],
+  },
+  {
+    id: 'cardio', letter: 'E', color: '#FF4D9A',
+    name: 'Cardio express 20 min', subtitle: 'Sans matériel · 40 s d’effort / 20 s de repos',
+    blocks: [
+      { type: 'list', title: 'Échauffement', items: [
+        ex('Marche active', I('mob-marche'), 'Accélérez progressivement le rythme.', '1 min 30', { sec: 90 }),
+        ex('Pas de côté', I('mob-step-touch'), 'Pas chassés à droite et à gauche, bras actifs.', '1 min 30', { sec: 90 }),
+        ex("Cercles d'épaules", I('ren-epaules'), 'Avant puis arrière, grands cercles.', '1 min', { sec: 60 }),
+        ex('Petites flexions', I('mob-squat'), 'Petits squats faciles pour réveiller les jambes.', '1 min', { sec: 60 }),
+      ]},
+      { type: 'circuit', title: 'Circuit cardio', rounds: 2, work: 40, rest: 20, roundRest: 60, items: [
+        ex('Squats', I('car-squats'), "Hanches en arrière, genoux dans l'axe.", '40 s'),
+        ex('Pompes', I('car-pompes'), 'Corps aligné. Option : sur les genoux.', '40 s'),
+        ex('Fentes arrière', I('car-fentes'), 'Reculez un pied, alternez les côtés.', '40 s'),
+        ex('Mountain climbers', I('car-mountain'), 'Mains sous les épaules, genoux alternés. Version douce : lentement.', '40 s'),
+        ex('Pont fessier', I('car-pont'), 'Poussez dans les talons, sans cambrer.', '40 s'),
+        ex('Jumping jacks', I('car-jumping'), 'Option sans saut : un pied sur le côté à la fois.', '40 s'),
+      ]},
+      { type: 'list', title: 'Retour au calme', items: [
+        ex('Marche lente et respiration', I('ren-marche'), 'Ralentissez, inspirez par le nez, expirez longuement.', '2 min', { sec: 120 }),
+      ]},
+    ],
+  },
+  {
+    id: 'variete', letter: 'F', color: '#9B7BFF',
+    name: 'Variété maison', subtitle: '6 autres exercices pour varier la routine',
+    blocks: [
+      { type: 'list', title: 'Échauffement', items: [
+        ex('Marche sur place', I('ren-marche'), 'Genoux hauts, bras actifs.', '1 min', { sec: 60 }),
+        ex("Cercles d'épaules", I('ren-epaules'), 'Avant puis arrière.', '1 min', { sec: 60 }),
+        ex('Mobilisation des hanches', I('mob-hanches'), 'Cercles lents dans les deux sens.', '1 min', { sec: 60 }),
+      ]},
+      { type: 'circuit', title: 'Circuit variété', rounds: 2, work: 40, rest: 20, roundRest: 60, items: [
+        ex('Fentes latérales', I('var-fentes-laterales'), 'Hanches en arrière, pied à plat. Alternez.', '8–12 par côté'),
+        ex('Bird dog', I('var-bird-dog'), 'À quatre pattes, tendez bras et jambe opposés.', '8–12 par côté'),
+        ex('Gainage latéral', I('var-gainage-lateral'), 'Coude sous l’épaule. Option : genoux pliés.', '15–30 s par côté', { sides: true }),
+        ex('Dead bug', I('var-dead-bug'), 'Allongez bras et jambe opposés, bas du dos au sol.', '8–12 par côté'),
+        ex('Chaise au mur', I('var-chaise-mur'), 'Dos au mur, genoux dans l’axe des pieds.', '20–40 s'),
+        ex('Boxe dans le vide', I('var-boxe'), 'Poings alternés, genoux souples, coudes non verrouillés.', '40 s'),
+      ]},
+      { type: 'list', title: 'Retour au calme', items: [
+        ex('Chat-vache', I('mob-chat-vache'), 'Creusez puis arrondissez le dos avec la respiration.', '5–8 cycles', { sec: 40 }),
+        ex('Étirement dos et fessiers', I('mob-etir-dos'), 'Genou vers la poitrine.', '30 s par côté', { sec: 30, sides: true }),
+        ex('Ouverture de la poitrine', I('mob-poitrine'), 'Bras ouverts, grande inspiration.', '30 s', { sec: 30 }),
+      ]},
+    ],
+  },
+];
+
+/* =====================================================================
+   4) STOCKAGE LOCAL (localStorage)
+   ===================================================================== */
+const KEY = 'reveilSportif.v1';
+const DEFAULT_STATE = () => ({
+  profile: { name: CONFIG.defaultName },
+  settings: { intensity: 'standard', sound: true, voice: true, weeklyGoal: CONFIG.weeklyGoal,
+              swimPerWeek: CONFIG.swimPerWeek, swimDistanceGoal: CONFIG.swimDistanceGoal },
+  history: [],          // {id,type:'session'|'swim',date,...}
+  lastSessionId: null,
+});
+let S;
+function load() {
+  try { S = Object.assign(DEFAULT_STATE(), JSON.parse(localStorage.getItem(KEY) || '{}')); }
+  catch (e) { S = DEFAULT_STATE(); }
+  S.settings = Object.assign(DEFAULT_STATE().settings, S.settings || {});
+  S.profile = Object.assign(DEFAULT_STATE().profile, S.profile || {});
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible'); } }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* =====================================================================
+   5) OUTILS DATES
+   ===================================================================== */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const fmtLong = d => d.toLocaleDateString('fr-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtShort = d => d.toLocaleDateString('fr-CH', { weekday: 'short', day: 'numeric', month: 'short' });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtMin = sec => Math.round(sec / 60);
+
+function inWeek(item, monday) { const d = parseYmd(item.date); return d >= monday && d < addDays(monday, 7); }
+function weekItems(monday, type) { return S.history.filter(h => (!type || h.type === type) && inWeek(h, monday)); }
+function weekStreak() {
+  // Nombre de semaines consécutives où l'objectif de séances est atteint
+  let n = 0, m = mondayOf(new Date());
+  if (weekItems(m, 'session').length >= S.settings.weeklyGoal) n++;
+  m = addDays(m, -7);
+  while (weekItems(m, 'session').length >= S.settings.weeklyGoal) { n++; m = addDays(m, -7); }
+  return n;
+}
+
+/* =====================================================================
+   6) SÉANCES : rotation + construction des étapes
+   ===================================================================== */
+const sessionById = id => SESSIONS.find(s => s.id === id);
+function recommended() {
+  const rot = CONFIG.rotation.filter(sessionById);
+  if (!S.lastSessionId) return sessionById(rot[0]);
+  const i = rot.indexOf(S.lastSessionId);
+  return sessionById(rot[(i + 1) % rot.length]);
+}
+let chosenId = null; // séance choisie manuellement (sinon recommandée)
+const setChosen = v => { chosenId = v; S.chosenId = v; save(); };
+const currentSession = () => sessionById(chosenId) || recommended();
+
+function buildSteps(session, intensityKey) {
+  const L = INTENSITIES[intensityKey] || INTENSITIES.standard;
+  const works = []; // étapes d'effort, avec la pause qui suit
+  session.blocks.forEach((b, bi) => {
+    const lastBlock = bi === session.blocks.length - 1;
+    if (b.type === 'list') {
+      b.items.forEach((e, i) => {
+        const sides = e.sides ? ['Côté droit', 'Côté gauche'] : [null];
+        sides.forEach((side, si) => {
+          const lastSide = si === sides.length - 1, lastItem = i === b.items.length - 1;
+          works.push({ ex: e, side, sec: e.sec, block: b.title, info: `${i + 1} / ${b.items.length}`,
+            restAfter: !lastSide ? CONFIG.switchSideSeconds : !lastItem ? CONFIG.transitionSeconds : lastBlock ? 0 : CONFIG.blockTransition,
+            restLabel: !lastSide ? 'Changez de côté' : !lastItem ? 'Enchaînez' : 'Bloc suivant' });
+        });
+      });
+    } else {
+      const rounds = L.rounds || b.rounds, work = L.work || b.work, rest = L.rest || b.rest;
+      for (let r = 1; r <= rounds; r++) {
+        b.items.forEach((e, i) => {
+          const sides = e.sides ? ['Côté droit', 'Côté gauche'] : [null];
+          sides.forEach((side, si) => {
+            const lastSide = si === sides.length - 1, lastItem = i === b.items.length - 1, lastRound = r === rounds;
+            let ra, rl;
+            if (!lastSide) { ra = CONFIG.switchSideSeconds; rl = 'Changez de côté'; }
+            else if (!lastItem) { ra = rest; rl = 'Repos'; }
+            else if (!lastRound) { ra = b.roundRest || 60; rl = `Fin du tour ${r}`; }
+            else { ra = lastBlock ? 0 : CONFIG.blockTransition; rl = 'Bloc suivant'; }
+            works.push({ ex: e, side, sec: work, block: b.title, info: `Tour ${r}/${rounds} · ${i + 1}/${b.items.length}`, restAfter: ra, restLabel: rl });
+          });
+        });
+      }
+    }
+  });
+  const steps = [];
+  works.forEach((w, i) => {
+    if (i === 0) steps.push({ kind: 'prep', sec: CONFIG.prepSeconds, label: 'Préparez-vous', next: w });
+    steps.push({ kind: 'work', ...w });
+    if (w.restAfter > 0 && i < works.length - 1) steps.push({ kind: 'rest', sec: w.restAfter, label: w.restLabel, next: works[i + 1] });
+  });
+  return steps;
+}
+const estimate = (s, k) => buildSteps(s, k).reduce((a, x) => a + x.sec, 0);
+
+/* =====================================================================
+   7) SON (Web Audio, sans fichier), VOIX, VIBRATION/FLASH, WAKE LOCK
+   ===================================================================== */
+let actx = null;
+function audio() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iOS 17+ : joue même en mode silencieux
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+  return actx;
+}
+function tone(freq, dur, delay = 0, vol = 0.35, type = 'sine') {
+  if (!S.settings.sound) return;
+  const c = audio(); if (!c) return;
+  const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+const Sound = {
+  tick: () => tone(880, 0.12, 0, 0.3),
+  go:   () => { tone(660, 0.15); tone(990, 0.45, 0.17, 0.4); },
+  rest: () => { tone(784, 0.2); tone(523, 0.5, 0.22, 0.4); },
+  done: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, i * 0.16, 0.35, 'triangle')),
+};
+let frVoice = null;
+function pickVoice() { const v = speechSynthesis.getVoices(); frVoice = v.find(x => /fr-CH/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text) {
+  if (!S.settings.voice || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = 1; speechSynthesis.speak(u); } catch (e) {}
+}
+function flash(color) {
+  const f = document.getElementById('flash'); f.style.background = color; f.style.opacity = '.55';
+  setTimeout(() => f.style.opacity = '0', 180);
+  if (navigator.vibrate) navigator.vibrate(200); // (non supporté sur iPhone, ignoré)
+}
+const Wake = {
+  lock: null, wanted: false,
+  async on() {
+    this.wanted = true;
+    try { if ('wakeLock' in navigator) { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener('release', () => this.lock = null); return true; } } catch (e) {}
+    return false; // fallback : conseil affiché à l'utilisateur
+  },
+  async off() { this.wanted = false; try { if (this.lock) await this.lock.release(); } catch (e) {} this.lock = null; },
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Wake.wanted && !Wake.lock) Wake.on();
+  if (document.visibilityState === 'visible' && P.active) tickNow();
+});
+
+/* =====================================================================
+   8) LECTEUR DE SÉANCE
+   ===================================================================== */
+const P = { active: false, steps: [], idx: 0, endAt: 0, remain: 0, paused: false, session: null, intensity: 'standard', lastBeep: null, startedAt: 0, timer: null };
+const RING = 2 * Math.PI * 88;
+
+async function startSession(sessionId, intensity) {
+  audio(); // déverrouille le son iOS (doit venir d'un tap)
+  const s = sessionById(sessionId);
+  Object.assign(P, { active: true, steps: buildSteps(s, intensity), idx: 0, paused: false, session: s, intensity, startedAt: Date.now() });
+  document.getElementById('player').classList.add('show');
+  const ok = await Wake.on();
+  if (!ok) toast('Astuce : Réglages › Luminosité › Verrouillage auto : Jamais', 4500);
+  say(`C'est parti pour la séance ${s.name}`);
+  enterStep(0);
+  clearInterval(P.timer); P.timer = setInterval(tickNow, 200);
+}
+function enterStep(i) {
+  P.idx = i; const st = P.steps[i];
+  P.remain = st.sec; P.endAt = Date.now() + st.sec * 1000; P.lastBeep = null;
+  if (st.kind === 'work') { Sound.go(); flash('#FF6B1A'); say(st.ex.name + (st.side ? ', ' + st.side.toLowerCase() : '')); }
+  else if (st.kind === 'rest') { Sound.rest(); flash('#2D9CFF'); say(`${st.label}. Ensuite : ${st.next.ex.name}`); }
+  renderPlayer();
+}
+function tickNow() {
+  if (!P.active || P.paused) return;
+  // Rattrape le temps passé (si l'écran s'est éteint ou l'app était en arrière-plan)
+  while (P.active && Date.now() >= P.endAt) {
+    if (P.idx >= P.steps.length - 1) { finishSession(); return; }
+    const over = Date.now() - P.endAt; enterStep(P.idx + 1); P.endAt -= Math.min(over, P.steps[P.idx].sec * 1000 - 500);
+  }
+  P.remain = (P.endAt - Date.now()) / 1000;
+  const s = Math.ceil(P.remain);
+  if (s <= 3 && s >= 1 && P.lastBeep !== s) { P.lastBeep = s; Sound.tick(); }
+  updateTimer();
+}
+function updateTimer() {
+  const st = P.steps[P.idx]; if (!st) return;
+  const num = document.getElementById('pNum'), ring = document.getElementById('pRing');
+  if (num) num.textContent = Math.max(0, Math.ceil(P.remain));
+  if (ring) ring.style.strokeDashoffset = RING * (1 - Math.max(0, P.remain) / st.sec);
+}
+function togglePause() {
+  if (P.paused) { P.paused = false; P.endAt = Date.now() + P.remain * 1000; Wake.on(); }
+  else { P.paused = true; P.remain = (P.endAt - Date.now()) / 1000; }
+  renderPlayer();
+}
+function addTime(n) { if (P.paused) P.remain += n; else P.endAt += n * 1000; P.steps[P.idx].sec += n; tickNow(); updateTimer(); }
+function skip() { if (P.idx >= P.steps.length - 1) return finishSession(); enterStep(P.idx + 1); if (P.paused) { P.remain = P.steps[P.idx].sec; } }
+function prev() { let j = P.idx - 1; while (j > 0 && P.steps[j].kind !== 'work') j--; enterStep(Math.max(0, j)); }
+function quitPlayer() {
+  const pct = P.idx / P.steps.length;
+  const wasPaused = P.paused; if (!wasPaused) togglePause();
+  modal(`<h3>Arrêter la séance ?</h3><p>${Math.round(pct * 100)} % de la séance effectuée.</p>
+    <button class="btn green" data-a="quitSave">Valider comme faite</button>
+    <button class="btn red" data-a="quitDrop">Abandonner sans enregistrer</button>
+    <button class="btn" data-a="quitResume">Continuer la séance</button>`);
+}
+function closePlayer() {
+  clearInterval(P.timer); P.active = false; Wake.off();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  document.getElementById('player').classList.remove('show', 'rest', 'prep');
+}
+let lastRecordId = null;
+function recordSession() {
+  const done = P.steps.slice(0, P.idx + 1).filter(s => s.kind === 'work').reduce((a, s) => a + s.sec, 0);
+  const rec = { id: uid(), type: 'session', date: ymd(new Date()), sessionId: P.session.id, name: P.session.name,
+    intensity: P.intensity, durationSec: Math.round((Date.now() - P.startedAt) / 1000), workSec: done, rpe: null };
+  S.history.push(rec); S.lastSessionId = P.session.id; chosenId = null; S.chosenId = null; save(); lastRecordId = rec.id;
+  return rec;
+}
+function finishSession() {
+  clearInterval(P.timer); P.active = false; Wake.off();
+  const rec = recordSession(); Sound.done(); flash('#39E87A');
+  say(`Bravo ${S.profile.name} ! Séance terminée.`);
+  const pl = document.getElementById('player'); pl.classList.remove('rest', 'prep');
+  const wk = weekItems(mondayOf(new Date()), 'session').length;
+  pl.innerHTML = `<div class="done">
+    <div class="big">🏆</div>
+    <h1 class="title" style="margin-top:10px">Bravo ${esc(S.profile.name)} !</h1>
+    <p class="muted" style="font-size:19px;margin-top:8px">${esc(rec.name)} terminée</p>
+    <div class="stats" style="margin:22px 0 6px;text-align:left">
+      <div class="stat"><span class="muted">Durée</span><b>${fmtMin(rec.durationSec)} min</b></div>
+      <div class="stat"><span class="muted">Cette semaine</span><b>${wk} / ${S.settings.weeklyGoal}</b></div>
+    </div>
+    <div class="card" style="text-align:left;margin-top:22px">
+      <div class="label">Difficulté ressentie</div>
+      <div class="row between" style="margin:10px 0 4px"><b id="rpeVal" style="font-size:52px;font-weight:900">5</b><span id="rpeTxt" style="font-size:20px;font-weight:800">Modéré</span></div>
+      <input type="range" id="rpe" class="rpe" min="1" max="10" step="1" value="5">
+      <div class="row between muted" style="font-size:14px;margin-top:4px"><span>1 · très facile</span><span>10 · maximal</span></div>
+    </div>
+    <div id="doneAdvice"></div>
+    <button class="big-btn" data-a="closeDone">Enregistrer et terminer</button></div>`;
+  const r = document.getElementById('rpe');
+  r.oninput = () => setRpe(+r.value);
+  setRpe(5);
+}
+/* ---------- Difficulté (échelle 1–10) et conseils de progression ---------- */
+const RPE_TXT = v => v <= 2 ? 'Très facile' : v <= 4 ? 'Facile' : v <= 6 ? 'Modéré' : v <= 8 ? 'Difficile' : 'Très difficile';
+const RPE_COL = v => v <= 4 ? 'var(--green)' : v <= 6 ? '#FFD23F' : v <= 8 ? 'var(--orange)' : 'var(--red)';
+const PLATEAU = { n: 3, easy: 4, hard: 9 }; // 3 dernières séances ≤ 4/10 = plafond ; ≥ 9/10 = trop dur
+function setRpe(v) {
+  const rec = S.history.find(h => h.id === lastRecordId); if (rec) { rec.rpe = v; save(); }
+  const el = document.getElementById('rpeVal'); if (!el) return;
+  el.textContent = v; el.style.color = RPE_COL(v); document.getElementById('rpeTxt').textContent = RPE_TXT(v);
+  document.getElementById('rpe').style.setProperty('--p', ((v - 1) / 9 * 100) + '%');
+  const a = rec ? adviceFor(rec.sessionId) : null;
+  document.getElementById('doneAdvice').innerHTML = a ? adviceCard(a) : '';
+}
+function rated(sessionId) { return S.history.filter(h => h.type === 'session' && h.rpe && (!sessionId || h.sessionId === sessionId)).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)); }
+function adviceFor(sessionId) {
+  const last = rated(sessionId).slice(-PLATEAU.n); if (last.length < PLATEAU.n) return null;
+  const s = sessionById(sessionId), name = s ? s.name : 'cette séance';
+  const avg = (last.reduce((a, x) => a + x.rpe, 0) / last.length).toFixed(1);
+  if (last.every(x => x.rpe <= PLATEAU.easy)) {
+    const allTonique = last.every(x => x.intensity === 'tonique');
+    return allTonique
+      ? { kind: 'up', title: `Plafond atteint : ${name}`, text: `${PLATEAU.n} dernières séances à ${avg}/10 en intensité tonique. Il est temps de changer d'exercices : variantes plus dures (fentes sautées, squats sautés, pompes pieds surélevés, planche plus longue) ou une autre séance de la rotation.` }
+      : { kind: 'up', title: `Trop facile : ${name}`, text: `${PLATEAU.n} dernières séances à ${avg}/10. Passez à l'intensité supérieure dans Réglages avant de changer d'exercices.` };
+  }
+  if (last.every(x => x.rpe >= PLATEAU.hard))
+    return { kind: 'down', title: `Trop dur : ${name}`, text: `${PLATEAU.n} dernières séances à ${avg}/10. Baissez l'intensité ou prenez les variantes faciles (pompes sur les genoux, gainage genoux pliés, sans saut).` };
+  return null;
+}
+const adviceCard = a => `<div class="card advice ${a.kind}" style="text-align:left"><b style="font-size:18px">${a.kind === 'up' ? '📈' : '⚠️'} ${esc(a.title)}</b><p style="margin-top:6px;font-size:16px;line-height:1.4">${esc(a.text)}</p></div>`;
+function rpeSection() {
+  const all = rated().slice(-14);
+  if (!all.length) return `<h2 class="h2">Difficulté ressentie</h2><div class="card"><p class="muted">Notez la difficulté à la fin de chaque séance pour suivre la progression.</p></div>`;
+  const advices = SESSIONS.map(x => adviceFor(x.id)).filter(Boolean);
+  const bars = all.map(x => `<div class="rb"><i style="height:${x.rpe * 10}%;background:${RPE_COL(x.rpe)}"></i><span>${(sessionById(x.sessionId) || {}).letter || ''}</span></div>`).join('');
+  const per = SESSIONS.map(x => { const r = rated(x.id); if (!r.length) return '';
+    const l3 = r.slice(-3), avg = l3.reduce((a, y) => a + y.rpe, 0) / l3.length;
+    return `<div class="it"><div class="letter" style="background:${x.color}">${x.letter}</div><div style="flex:1"><div style="font-weight:800;font-size:17px">${esc(x.name)}</div>
+      <div class="muted" style="font-size:14px">${r.slice(-5).map(y => y.rpe).join(' → ')}</div></div>
+      <b style="font-size:22px;color:${RPE_COL(avg)}">${avg.toFixed(1)}</b></div>`; }).join('');
+  return `<h2 class="h2">Difficulté ressentie</h2>
+    ${advices.map(adviceCard).join('')}
+    <div class="card"><div class="label">14 dernières séances (/10)</div><div class="rbars">${bars}</div></div>
+    <div class="card hist"><div class="label" style="margin-bottom:4px">Moyenne des 3 dernières, par séance</div>${per}</div>`;
+}
+function renderPlayer() {
+  const st = P.steps[P.idx], pl = document.getElementById('player');
+  if (!st) return;
+  pl.classList.toggle('rest', st.kind === 'rest'); pl.classList.toggle('prep', st.kind === 'prep');
+  const prog = (P.idx / P.steps.length) * 100;
+  const color = st.kind === 'work' ? 'var(--orange)' : st.kind === 'rest' ? 'var(--blue)' : 'var(--green)';
+  const timer = `<div class="p-timer"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" stroke="rgba(255,255,255,.1)" stroke-width="14" fill="none"/>
+      <circle id="pRing" cx="100" cy="100" r="88" stroke="${color}" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${RING}" style="transition:stroke-dashoffset .2s linear"/></svg>
+      <div class="num" id="pNum">${Math.ceil(P.remain)}</div></div>`;
+  const ctrl = `<div class="p-ctrl">
+      <button data-a="plus15">+15 s</button>
+      <button class="main ${P.paused ? 'paused' : ''}" data-a="pause">${P.paused ? '▶ Reprendre' : '❚❚ Pause'}</button>
+      <button data-a="skip">Passer ›</button></div>
+      <button class="p-prev" data-a="prev">‹ Exercice précédent</button>`;
+  let body;
+  if (st.kind === 'work') {
+    body = `<div class="p-img">${imgTag(st.ex.image, st.ex.name)}</div>
+      <div class="p-name">${esc(st.ex.name)}${st.side ? `<span class="p-side">${st.side}</span>` : ''}</div>
+      <div class="p-target">${esc(st.ex.target)}</div>
+      <div class="p-cue">${esc(st.ex.cue)}</div>`;
+  } else {
+    const n = st.next;
+    body = `<div class="p-rest-title" style="${st.kind === 'prep' ? 'color:var(--green)' : ''}">${esc(st.label)}</div>
+      <div class="p-next"><div class="thumb">${imgTag(n.ex.image, n.ex.name)}</div>
+        <div><div class="k">À suivre</div><div class="n">${esc(n.ex.name)}${n.side ? ' · ' + n.side : ''}</div>
+        <div class="muted" style="font-size:16px;margin-top:4px">${esc(n.ex.target)}</div></div></div>
+      <div class="p-cue" style="text-align:center;margin-top:8px">${esc(n.ex.cue)}</div>`;
+  }
+  const meta = st.kind === 'work' ? st : st.next;
+  pl.innerHTML = `<div class="p-top"><button class="p-x" data-a="quit" aria-label="Quitter">✕</button>
+      <div class="p-meta"><div class="a">${esc(meta.block)}</div><div class="b">${esc(meta.info)}</div></div>
+      <div style="width:52px"></div></div>
+    <div class="p-prog"><i style="width:${prog}%"></i></div>
+    <div class="p-body">${body}</div>${timer}${ctrl}`;
+  updateTimer();
+}
+
+/* =====================================================================
+   9) ÉCRANS
+   ===================================================================== */
+let tab = 'home', showExercises = false, histWeek = 0;
+function imgTag(src, alt) {
+  if (!src) return SVG_PLACEHOLDER;
+  if (src.trim().startsWith('<svg')) return src;
+  return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="imgFail(this)">`;
+}
+window.imgFail = el => { const d = document.createElement('div'); d.style.cssText = 'width:100%;height:100%'; d.innerHTML = SVG_PLACEHOLDER; el.replaceWith(d); };
+
+function weekStrip(monday) {
+  const today = ymd(new Date());
+  return `<div class="week">${DAYS.map((l, i) => {
+    const d = ymd(addDays(monday, i)), items = S.history.filter(h => h.date === d);
+    const s = items.some(h => h.type === 'session'), w = items.some(h => h.type === 'swim');
+    return `<div class="day ${d === today ? 'today' : ''}"><div class="d">${l}</div>
+      <div class="dot ${s ? 's' : ''} ${w ? 'w' : ''}">${s && !w ? '✓' : w && !s ? '🏊' : s && w ? '' : ''}</div></div>`;
+  }).join('')}</div>`;
+}
+function swimCardHTML() {
+  const mon = mondayOf(new Date()), sw = weekItems(mon, 'swim');
+  const dist = sw.reduce((a, x) => a + x.meters, 0), ok = sw.length >= S.settings.swimPerWeek;
+  const pct = Math.min(100, dist / S.settings.swimDistanceGoal * 100);
+  return `<div class="card">
+    <div class="row between"><div class="row"><span style="font-size:30px">🏊</span><h3 style="font-size:21px">Natation</h3></div>
+      <span class="pill ${ok ? 'ok' : 'todo'}">${ok ? '✓ Validée' : 'À faire cette semaine'}</span></div>
+    <div class="row between" style="margin-top:14px"><span class="muted">Cette semaine</span>
+      <b style="font-size:18px">${dist.toLocaleString('fr-CH')} / ${S.settings.swimDistanceGoal.toLocaleString('fr-CH')} m</b></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <button class="btn blue full" style="margin-top:16px" data-a="goSwim">+ Enregistrer une nage</button></div>`;
+}
+function dayStreak() {
+  // Jours consécutifs avec au moins une activité (séance ou nage). Reste actif si aujourd'hui n'est pas encore fait.
+  const days = new Set(S.history.map(h => h.date));
+  let d = new Date(), n = 0;
+  if (!days.has(ymd(d))) d = addDays(d, -1);
+  while (days.has(ymd(d))) { n++; d = addDays(d, -1); }
+  return n;
+}
+function monthCalendar() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const first = new Date(y, m, 1), nDays = new Date(y, m + 1, 0).getDate(), offset = (first.getDay() + 6) % 7;
+  const today = ymd(now); let cells = '', count = 0;
+  for (let i = 0; i < offset; i++) cells += '<div></div>';
+  for (let d = 1; d <= nDays; d++) {
+    const k = ymd(new Date(y, m, d)), items = S.history.filter(h => h.date === k);
+    const s = items.some(h => h.type === 'session'), w = items.some(h => h.type === 'swim');
+    if (s || w) count++;
+    cells += `<div class="mc ${s ? 's' : ''} ${w ? 'w' : ''} ${k === today ? 'today' : ''} ${k > today ? 'future' : ''}">${d}</div>`;
+  }
+  const title = now.toLocaleDateString('fr-CH', { month: 'long', year: 'numeric' });
+  return `<div class="row between"><b style="font-size:20px;text-transform:capitalize">${title}</b><span class="muted" style="font-weight:700">${count} jour${count > 1 ? 's' : ''} actif${count > 1 ? 's' : ''}</span></div>
+    <div class="month">${DAYS.map(l => `<div class="mh">${l}</div>`).join('')}${cells}</div>
+    <div class="row" style="gap:16px;margin-top:12px;font-size:14px" ><span class="row" style="gap:6px"><i class="lg" style="background:var(--orange)"></i>Séance</span><span class="row" style="gap:6px"><i class="lg" style="background:var(--blue)"></i>Natation</span></div>`;
+}
+function renderHome() {
+  const s = currentSession(), intensity = S.settings.intensity;
+  const streak = dayStreak(), today = ymd(new Date());
+  const doneToday = S.history.some(h => h.type === 'session' && h.date === today);
+  const thumbs = s.blocks.filter(b => b.type === 'circuit').flatMap(b => b.items).slice(0, 3);
+  const sw = weekItems(mondayOf(new Date()), 'swim'), swOk = sw.length >= S.settings.swimPerWeek;
+  const swDist = sw.reduce((a, x) => a + x.meters, 0);
+  return `<div class="wrap">
+    <p class="muted" style="font-size:17px;text-transform:capitalize">${fmtLong(new Date())}</p>
+    <h1 class="title" style="margin-top:4px">Bonjour ${esc(S.profile.name)} 👋</h1>
+
+    <div class="card streak" style="margin-top:18px">
+      <div style="font-size:54px;line-height:1">🔥</div>
+      <div><div style="font-size:44px;font-weight:900;line-height:1">${streak}</div>
+        <div style="font-size:18px;font-weight:700">jour${streak > 1 ? 's' : ''} d'affilée</div>
+        <div class="muted" style="font-size:15px;margin-top:4px">${doneToday ? '✓ Séance du jour faite' : streak ? 'Faites la séance du jour pour continuer la série' : 'Lancez la première séance !'}</div></div>
+    </div>
+
+    <div class="card">${monthCalendar()}</div>
+
+    <div class="card hero">
+      <div class="label">Prochaine séance</div>
+      <div class="row" style="margin-top:10px"><div class="letter" style="background:${s.color}">${s.letter}</div>
+        <h2 style="font-size:27px;font-weight:900">${esc(s.name)}</h2></div>
+      <p class="muted" style="margin-top:6px;font-size:16px">${esc(s.subtitle)} · ≈ ${fmtMin(estimate(s, intensity))} min · ${INTENSITIES[intensity].label.toLowerCase()}</p>
+      <div class="thumbs">${thumbs.map(e => `<div class="thumb">${imgTag(e.image, e.name)}</div>`).join('')}</div>
+      <button class="big-btn" data-a="start">▶ Démarrer la séance</button>
+    </div>
+
+    <div class="card row between" style="padding:16px 20px"><div class="row"><span style="font-size:28px">🏊</span>
+      <div><b style="font-size:18px">Natation</b><div class="muted" style="font-size:15px">${swDist.toLocaleString('fr-CH')} / ${S.settings.swimDistanceGoal.toLocaleString('fr-CH')} m cette semaine</div></div></div>
+      <span class="pill ${swOk ? 'ok' : 'todo'}">${swOk ? '✓ Validée' : 'À faire'}</span></div>
+  </div>`;
+}
+function exerciseList(s) {
+  return `<div class="exlist">${s.blocks.map(b => `<div class="blk">${esc(b.title)}${b.type === 'circuit' ? ` · ${INTENSITIES[S.settings.intensity].rounds || b.rounds} tours` : ''}</div>
+    ${b.items.map(e => `<div class="it"><div class="thumb">${imgTag(e.image, e.name)}</div><div><div style="font-weight:800;font-size:17px">${esc(e.name)}</div><div class="muted" style="font-size:15px">${esc(e.target)}</div></div></div>`).join('')}`).join('')}</div>`;
+}
+function renderSwim() {
+  const swims = S.history.filter(h => h.type === 'swim').sort((a, b) => b.date.localeCompare(a.date));
+  const total = swims.reduce((a, x) => a + x.meters, 0);
+  const now = new Date(), monthKey = ymd(now).slice(0, 7);
+  const month = swims.filter(x => x.date.startsWith(monthKey)).reduce((a, x) => a + x.meters, 0);
+  return `<div class="wrap"><h1 class="title">Natation 🏊</h1>
+    <div style="margin-top:18px">${swimCardHTML().replace('<button class="btn blue full" style="margin-top:16px" data-a="goSwim">+ Enregistrer une nage</button>', '')}</div>
+    <div class="card" id="swimForm"><h3 style="font-size:21px;margin-bottom:16px">Nouvelle séance de nage</h3>
+      <div class="field"><label>Date</label><input type="date" id="sDate" value="${ymd(now)}" max="${ymd(now)}"></div>
+      <div class="field"><label>Durée (minutes)</label>
+        <div class="stepper"><button data-a="step" data-t="sMin" data-v="-5">−</button><input id="sMin" type="number" inputmode="numeric" value="30" min="1"><button data-a="step" data-t="sMin" data-v="5">+</button></div></div>
+      <div class="field"><label>Distance (mètres)</label>
+        <div class="stepper"><button data-a="step" data-t="sDist" data-v="-50">−</button><input id="sDist" type="number" inputmode="numeric" value="${S.settings.swimDistanceGoal}" min="25" step="25"><button data-a="step" data-t="sDist" data-v="50">+</button></div>
+        <div class="chips">${[500, 750, 1000, 1500, 2000].map(m => `<button data-a="setDist" data-v="${m}">${m} m</button>`).join('')}</div></div>
+      <button class="big-btn" style="background:var(--blue);box-shadow:0 10px 30px rgba(45,156,255,.3)" data-a="saveSwim">Enregistrer</button></div>
+    <div class="stats"><div class="stat"><span class="muted">Ce mois</span><b>${month.toLocaleString('fr-CH')} m</b></div>
+      <div class="stat"><span class="muted">Cumul total</span><b>${(total / 1000).toLocaleString('fr-CH', { maximumFractionDigits: 1 })} km</b></div></div>
+    <h2 class="h2">Dernières nages</h2>
+    <div class="card hist">${swims.length ? swims.slice(0, 30).map(x => {
+      const pace = x.minutes && x.meters ? x.minutes * 60 / (x.meters / 100) : 0;
+      return `<div class="it"><div class="ic" style="background:rgba(45,156,255,.15)">🏊</div>
+        <div><div style="font-weight:800;font-size:18px">${x.meters.toLocaleString('fr-CH')} m · ${x.minutes} min</div>
+        <div class="muted" style="font-size:15px">${fmtShort(parseYmd(x.date))}${pace ? ` · ${Math.floor(pace / 60)}:${pad(Math.round(pace % 60))} /100 m` : ''}</div></div>
+        <button class="del" data-a="del" data-v="${x.id}" aria-label="Supprimer">🗑</button></div>`;
+    }).join('') : '<p class="muted">Aucune nage enregistrée pour l’instant.</p>'}</div></div>`;
+}
+function renderHistory() {
+  const mon = addDays(mondayOf(new Date()), histWeek * 7);
+  const items = weekItems(mon).sort((a, b) => a.date.localeCompare(b.date));
+  const ses = items.filter(x => x.type === 'session'), sw = items.filter(x => x.type === 'swim');
+  const min = ses.reduce((a, x) => a + x.durationSec, 0) / 60 + sw.reduce((a, x) => a + x.minutes, 0);
+  const allSwim = S.history.filter(h => h.type === 'swim').reduce((a, x) => a + x.meters, 0);
+  const allSes = S.history.filter(h => h.type === 'session').length;
+  const recent = [...S.history].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 25);
+  const label = histWeek === 0 ? 'Cette semaine' : histWeek === -1 ? 'Semaine passée' : `Semaine du ${mon.toLocaleDateString('fr-CH', { day: 'numeric', month: 'long' })}`;
+  return `<div class="wrap"><h1 class="title">Historique</h1>
+    <div class="card" style="margin-top:18px">
+      <div class="row between"><button class="btn" data-a="wk" data-v="-1">‹</button>
+        <div style="text-align:center"><b style="font-size:19px">${label}</b><div class="muted" style="font-size:14px">${fmtShort(mon)} – ${fmtShort(addDays(mon, 6))}</div></div>
+        <button class="btn" data-a="wk" data-v="1" ${histWeek >= 0 ? 'disabled style="opacity:.3"' : ''}>›</button></div>
+      ${weekStrip(mon)}
+      <div class="stats" style="margin-top:16px">
+        <div class="stat"><span class="muted">Séances</span><b>${ses.length} / ${S.settings.weeklyGoal}</b></div>
+        <div class="stat"><span class="muted">Natation</span><b>${sw.reduce((a, x) => a + x.meters, 0).toLocaleString('fr-CH')} m</b></div>
+        <div class="stat"><span class="muted">Temps actif</span><b>${Math.round(min)} min</b></div>
+        <div class="stat"><span class="muted">Série</span><b>🔥 ${weekStreak()} sem.</b></div></div></div>
+    <div class="stats"><div class="stat"><span class="muted">Total séances</span><b>${allSes}</b></div>
+      <div class="stat"><span class="muted">Total nagé</span><b>${(allSwim / 1000).toLocaleString('fr-CH', { maximumFractionDigits: 1 })} km</b></div></div>
+    ${rpeSection()}
+    <h2 class="h2">Activités récentes</h2>
+    <div class="card hist">${recent.length ? recent.map(x => x.type === 'swim'
+      ? `<div class="it"><div class="ic" style="background:rgba(45,156,255,.15)">🏊</div><div><div style="font-weight:800;font-size:17px">Natation · ${x.meters} m</div><div class="muted" style="font-size:15px">${fmtShort(parseYmd(x.date))} · ${x.minutes} min</div></div><button class="del" data-a="del" data-v="${x.id}">🗑</button></div>`
+      : `<div class="it"><div class="ic" style="background:${(sessionById(x.sessionId) || {}).color || '#555'}">💪</div><div><div style="font-weight:800;font-size:17px">${esc(x.name)}</div><div class="muted" style="font-size:15px">${fmtShort(parseYmd(x.date))} · ${fmtMin(x.durationSec)} min · ${INTENSITIES[x.intensity]?.label || ''}${x.rpe ? ` · <b style="color:${RPE_COL(x.rpe)}">${x.rpe}/10</b>` : ''}</div></div><button class="del" data-a="del" data-v="${x.id}">🗑</button></div>`).join('')
+      : '<p class="muted">Rien encore. La première séance arrive !</p>'}</div></div>`;
+}
+function renderSettings() {
+  const st = S.settings;
+  const sw = (k, l) => `<div class="toggle"><span>${l}</span><button class="sw ${st[k] ? 'on' : ''}" data-a="toggle" data-v="${k}" aria-label="${l}"></button></div>`;
+  return `<div class="wrap"><h1 class="title">Réglages</h1>
+    <div class="card" style="margin-top:18px">
+      <div class="field"><label>Prénom affiché</label><input id="setName" value="${esc(S.profile.name)}" maxlength="24"></div>
+      <div class="field"><label>Objectif : séances par semaine</label>
+        <div class="stepper"><button data-a="step" data-t="setGoal" data-v="-1">−</button><input id="setGoal" type="number" inputmode="numeric" value="${st.weeklyGoal}" min="1" max="7"><button data-a="step" data-t="setGoal" data-v="1">+</button></div></div>
+      <div class="field"><label>Natation : séances par semaine</label>
+        <div class="stepper"><button data-a="step" data-t="setSwimN" data-v="-1">−</button><input id="setSwimN" type="number" inputmode="numeric" value="${st.swimPerWeek}" min="1" max="7"><button data-a="step" data-t="setSwimN" data-v="1">+</button></div></div>
+      <div class="field"><label>Natation : objectif hebdomadaire (m)</label>
+        <div class="stepper"><button data-a="step" data-t="setSwimD" data-v="-100">−</button><input id="setSwimD" type="number" inputmode="numeric" value="${st.swimDistanceGoal}" min="100" step="100"><button data-a="step" data-t="setSwimD" data-v="100">+</button></div></div>
+      <button class="btn green full" data-a="saveSettings">Enregistrer</button></div>
+    <div class="card"><h3 style="font-size:19px;margin-bottom:10px">Séances</h3>
+      <div class="label" style="margin-bottom:6px">Intensité</div>
+      <div class="seg">${Object.entries(INTENSITIES).map(([k, v]) => `<button class="${k === st.intensity ? 'on' : ''}" data-a="intensity" data-v="${k}">${v.label}</button>`).join('')}</div>
+      <div class="label" style="margin:6px 0 8px">Prochaine séance</div>
+      <div class="sess-list">${SESSIONS.map(x => { const first = x.blocks.find(b => b.type === 'circuit').items[0]; const cur = currentSession().id === x.id;
+        return `<button class="sess ${cur ? 'on' : ''}" data-a="choose" data-v="${x.id}"><div class="thumb t">${imgTag(first.image, first.name)}</div>
+        <div style="flex:1"><div class="n">${x.letter} · ${esc(x.name)}</div><div class="s">≈ ${fmtMin(estimate(x, st.intensity))} min${x.id === recommended().id ? ' · rotation auto' : ''}</div></div></button>`; }).join('')}</div>
+      ${chosenId ? '<button class="btn full" style="margin-top:10px" data-a="resetChoice">↺ Revenir à la rotation automatique</button>' : ''}
+      <p class="muted" style="font-size:14px;margin-top:10px">Par défaut, l’app enchaîne A → B → C → D → E → F puis recommence.</p></div>
+    <div class="card">${sw('sound', 'Bips sonores')}${sw('voice', 'Annonces vocales')}
+      <button class="btn full" style="margin-top:8px" data-a="testSound">🔊 Tester le son</button>
+      <p class="muted" style="font-size:14px;margin-top:10px">Si aucun son : vérifiez le volume et désactivez le mode silencieux de l’iPhone.</p></div>
+    <div class="card"><h3 style="font-size:19px;margin-bottom:6px">Sauvegarde</h3>
+      <p class="muted" style="font-size:15px;margin-bottom:12px">Les données restent sur cet iPhone. Exportez-les de temps en temps.</p>
+      <button class="btn full" data-a="export">⬇ Exporter les données</button>
+      <label class="btn full" style="display:flex;align-items:center;justify-content:center;margin-top:10px">⬆ Importer une sauvegarde<input type="file" accept="application/json,.json" id="importFile" style="display:none"></label>
+      <button class="btn red full" style="margin-top:10px" data-a="reset">Tout effacer</button></div>
+  </div>`;
+}
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  swim: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 13c2 0 2-1.5 4-1.5S8 13 10 13s2-1.5 4-1.5 2 1.5 4 1.5"/><circle cx="17" cy="6" r="2"/></svg>',
+  hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+};
+function render() {
+  document.getElementById('app').innerHTML = tab === 'home' ? renderHome() : tab === 'swim' ? renderSwim() : tab === 'hist' ? renderHistory() : renderSettings();
+  document.getElementById('tabs').innerHTML = [['home', 'Accueil'], ['swim', 'Natation'], ['hist', 'Historique'], ['set', 'Réglages']]
+    .map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${ICONS[k]}${l}</button>`).join('');
+  const f = document.getElementById('importFile'); if (f) f.onchange = importData;
+}
+
+/* =====================================================================
+   10) MODALE, TOAST, IMPORT / EXPORT
+   ===================================================================== */
+function modal(html) { document.getElementById('modalBox').innerHTML = html; document.getElementById('modal').classList.add('show'); }
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+function toast(msg, ms = 2200) {
+  const t = document.createElement('div'); t.className = 'toast' + (P.active ? ' top' : ''); t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), ms);
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `reveil-sportif-${ymd(new Date())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.history)) throw 0; localStorage.setItem(KEY, JSON.stringify(d)); load(); render(); toast('Sauvegarde importée ✓'); } catch (x) { toast('Fichier invalide'); } };
+  r.readAsText(file);
+}
+
+/* =====================================================================
+   11) ACTIONS (délégation d'événements)
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (e.target.id === 'modal') return;
+  switch (a) {
+    case 'tab': tab = v; histWeek = 0; render(); window.scrollTo(0, 0); break;
+    case 'intensity': S.settings.intensity = v; save(); render(); break;
+    case 'start': startSession(currentSession().id, S.settings.intensity); break;
+    case 'toggleEx': showExercises = !showExercises; render(); break;
+    case 'choose': setChosen(v); render(); toast('Prochaine séance : ' + sessionById(v).name); break;
+    case 'resetChoice': setChosen(null); render(); break;
+    case 'goSwim': tab = 'swim'; render(); setTimeout(() => document.getElementById('swimForm')?.scrollIntoView({ behavior: 'smooth' }), 50); break;
+    case 'step': { const i = document.getElementById(b.dataset.t); i.value = Math.max(Number(i.min) || 0, (Number(i.value) || 0) + Number(v)); if (i.max) i.value = Math.min(Number(i.max), i.value); break; }
+    case 'setDist': document.getElementById('sDist').value = v; break;
+    case 'saveSwim': {
+      const date = document.getElementById('sDate').value, minutes = Math.round(+document.getElementById('sMin').value), meters = Math.round(+document.getElementById('sDist').value);
+      if (!date || !(minutes > 0) || !(meters > 0)) { toast('Vérifiez la date, la durée et la distance'); break; }
+      S.history.push({ id: uid(), type: 'swim', date, minutes, meters }); save(); audio(); Sound.done(); toast('Nage enregistrée ✓'); render(); break;
+    }
+    case 'del': modal(`<h3>Supprimer cette activité ?</h3><p>Elle sera retirée de l’historique.</p><button class="btn red" data-a="delYes" data-v="${v}">Supprimer</button><button class="btn" data-a="modalClose">Annuler</button>`); break;
+    case 'delYes': S.history = S.history.filter(h => h.id !== v); save(); closeModal(); render(); break;
+    case 'modalClose': closeModal(); break;
+    case 'wk': histWeek = Math.min(0, histWeek + Number(v)); render(); break;
+    case 'toggle': S.settings[v] = !S.settings[v]; save(); render(); break;
+    case 'testSound': audio(); S.settings.sound && Sound.go(); setTimeout(() => say('Le son fonctionne.'), 600); break;
+    case 'saveSettings':
+      S.profile.name = document.getElementById('setName').value.trim() || CONFIG.defaultName;
+      S.settings.weeklyGoal = Math.min(7, Math.max(1, +document.getElementById('setGoal').value || 4));
+      S.settings.swimPerWeek = Math.min(7, Math.max(1, +document.getElementById('setSwimN').value || 1));
+      S.settings.swimDistanceGoal = Math.max(100, +document.getElementById('setSwimD').value || 1000);
+      save(); toast('Réglages enregistrés ✓'); render(); break;
+    case 'export': exportData(); break;
+    case 'reset': modal(`<h3>Tout effacer ?</h3><p>Historique, nages et réglages seront supprimés définitivement de cet iPhone.</p><button class="btn red" data-a="resetYes">Oui, tout effacer</button><button class="btn" data-a="modalClose">Annuler</button>`); break;
+    case 'resetYes': localStorage.removeItem(KEY); load(); closeModal(); render(); toast('Données effacées'); break;
+    // Lecteur
+    case 'pause': togglePause(); break;
+    case 'plus15': addTime(15); break;
+    case 'skip': skip(); break;
+    case 'prev': prev(); break;
+    case 'quit': quitPlayer(); break;
+    case 'quitResume': closeModal(); togglePause(); break;
+    case 'quitSave': closeModal(); recordSession(); closePlayer(); toast('Séance enregistrée ✓'); render(); break;
+    case 'quitDrop': closeModal(); closePlayer(); render(); break;
+    case 'closeDone': closePlayer(); tab = 'home'; render(); window.scrollTo(0, 0); break;
+  }
+});
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal' && !P.active) closeModal(); });
+
+/* =====================================================================
+   12) DÉMARRAGE + MODE HORS LIGNE
+   ===================================================================== */
+load(); chosenId = S.chosenId || null; render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
